@@ -8,6 +8,7 @@ from .exceptions import (
     ModelaValidationError,
 )
 from .schemas import (
+    CatalogDocumentType,
     ChatCompletionChunk,
     ChatCompletionChunkChoice,
     ChatCompletionChunkDelta,
@@ -16,6 +17,7 @@ from .schemas import (
     ChatCompletionRequest,
     ChatCompletionResponse,
     CompletionMessage,
+    DocumentTypeCatalog,
     ScanFileRequest,
     ScanResponse,
     SummarizeFileRequest,
@@ -24,6 +26,7 @@ from .schemas import (
 )
 
 __all__ = [
+    "CatalogDocumentType",
     "ChatCompletionChunk",
     "ChatCompletionChunkChoice",
     "ChatCompletionChunkDelta",
@@ -32,6 +35,7 @@ __all__ = [
     "ChatCompletionRequest",
     "ChatCompletionResponse",
     "CompletionMessage",
+    "DocumentTypeCatalog",
     "ModelaAuthenticationError",
     "ModelaClient",
     "ModelaClientError",

@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 from unittest.mock import patch
 
 import pytest
+from pydantic import ValidationError
 
 from tessera_sdk.clients._base.exceptions import (
     TesseraAuthenticationError,
@@ -11,7 +12,7 @@ from tessera_sdk.clients._base.exceptions import (
 from tessera_sdk.constants import HTTPMethods
 from tessera_sdk.clients.custos import CustosClient
 from tessera_sdk.clients.identies import IdentiesClient
-from tessera_sdk.clients.modela import ModelaClient
+from tessera_sdk.clients.modela import DocumentTypeCatalog, ModelaClient
 from tessera_sdk.clients.modela.schemas import CompletionMessage
 from tessera_sdk.clients.quore import QuoreClient
 from tessera_sdk.clients.sendly import SendlyClient
@@ -944,6 +945,50 @@ def test_modela_scan_file_passes_project_id_as_query_param():
 
     assert mock_request.call_args.kwargs["params"] == {"project_id": "proj-42"}
     assert mock_request.call_args.kwargs["data"]["mime_type"] == "image/jpeg"
+
+
+def test_modela_scan_file_sends_the_catalog():
+    client = ModelaClient(base_url="https://modela.example.com")
+    catalog = {
+        "country": "ES",
+        "types": [
+            {
+                "key": "es.vehicle.itv_card",
+                "label": "Tarjeta ITV",
+                "fields": ["license_plate"],
+            }
+        ],
+    }
+
+    with patch.object(
+        ModelaClient,
+        "_make_request",
+        return_value=DummyResponse(FAKE_SCAN_RESPONSE),
+    ) as mock_request:
+        client.scan_file(
+            file_url="https://example.com/itv.pdf",
+            catalog=DocumentTypeCatalog.model_validate(catalog),
+        )
+
+    assert mock_request.call_args.kwargs["data"] == {
+        "file_url": "https://example.com/itv.pdf",
+        "catalog": catalog,
+    }
+
+
+@pytest.mark.parametrize(
+    "catalog",
+    [
+        {"country": "Spain"},
+        {"country": "ES", "types": [{"key": "ITV card", "label": "ITV"}]},
+        {"country": "ES", "types": [{"key": "itv", "label": " "}]},
+        {"country": "ES", "types": [{"key": "itv", "label": "ITV", "fields": ["a b"]}]},
+        {"country": "ES", "types": [{"key": "itv", "label": "ITV"}] * 2},
+    ],
+)
+def test_modela_document_type_catalog_refuses_what_modela_refuses(catalog):
+    with pytest.raises(ValidationError):
+        DocumentTypeCatalog.model_validate(catalog)
 
 
 FAKE_SUMMARIZE_RESPONSE = {

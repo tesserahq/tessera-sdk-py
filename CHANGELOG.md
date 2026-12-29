@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `ModelaClient.scan_file()` accepts `catalog=`, a `DocumentTypeCatalog` of the
+  document types to choose from (tesserahq/modela#162). Requests without one
+  are unchanged.
 - `NatsEventPublisher` fails fast and says why when NATS rejects the
   connection. NATS's `Authorization Violation` (and other errors a retry
   cannot fix) now abort the connect at once on every faststream version;
