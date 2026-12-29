@@ -16,6 +16,7 @@ from .schemas.chat_completion_chunk import ChatCompletionChunk
 from .schemas.chat_completion_extensions import ChatCompletionExtensions
 from .schemas.chat_completion_request import ChatCompletionRequest, CompletionMessage
 from .schemas.chat_completion_response import ChatCompletionResponse
+from .schemas.document_type_catalog import DocumentTypeCatalog
 from .schemas.scan_file_request import ScanFileRequest
 from .schemas.scan_response import ScanResponse
 from .schemas.summarize_file_request import SummarizeFileRequest
@@ -228,11 +229,18 @@ class ModelaClient(BaseClient):
         mime_type: str | None = None,
         model: str | None = None,
         project_id: str = "*",
+        catalog: DocumentTypeCatalog | None = None,
     ) -> ScanResponse:
+        """Extract structured data from a file.
+
+        With a ``catalog``, the answer's ``document_type`` is one of its keys, a
+        new proposed key (described in ``proposed_type``), or ``other``.
+        """
         request = ScanFileRequest(
             file_url=file_url,
             mime_type=mime_type,
             model=model,
+            catalog=catalog,
         )
         response = self._make_request(
             HTTPMethods.POST,
