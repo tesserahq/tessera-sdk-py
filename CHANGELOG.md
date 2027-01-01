@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `VaultaClient.get_asset()` returns the asset's `project_id` and
+  `classification` (tesserahq/vaulta#209), so a service can check that an asset
+  ID it was sent belongs to the right project. Both are `None` when Vaulta
+  doesn't return them.
 - `ModelaClient.scan_file()` accepts `catalog=`, a `DocumentTypeCatalog` of the
   document types to choose from (tesserahq/modela#162). Requests without one
   are unchanged.

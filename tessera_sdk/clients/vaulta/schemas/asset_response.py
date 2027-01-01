@@ -58,6 +58,14 @@ class AssetResponse(AssetBase):
     id: str
     """Unique identifier for the asset."""
 
+    project_id: Optional[str] = None
+    """Owning project, or the owner's user ID for a personal space. None for
+    global-scope and legacy files, and from a Vaulta that doesn't return it yet.
+    Check it before trusting an asset ID that a client sent."""
+
+    classification: Optional[str] = None
+    """"private" or "shareable". None for legacy files."""
+
     created_at: Optional[datetime] = None
     """Timestamp when the asset was created."""
 
